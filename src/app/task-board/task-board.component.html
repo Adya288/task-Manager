@@ -1,0 +1,124 @@
+<div class="app-container" [class.dark]="isDarkMode">
+
+  <nav class="navbar custom-navbar px-3 d-flex justify-content-between">
+     <div class="logo">
+  <h1>TaskFlow</h1>
+  <p>Organize your work efficiently</p>
+</div>
+    <div class="nav-right">
+      <p>Welcome {{userName}}</p>
+       </div>
+      <i class="fa-solid fa-circle-user "routerLink="/profile"></i>
+      <div class="avatar" click="toggleProfile"()>
+       {{ userName?.charAt(0)?.toUpperCase() }}
+      </div>
+
+  </nav>
+  
+
+<div class="container-fluid mt-3">
+<div class="top-bar">
+    <button class="add-column-btn"
+              (click)="addColumn()">
+        + Add Column
+      </button>
+      <div class="search-bar">
+       <input type="text"
+             class="form-control form-control-sm"
+             placeholder="Search Task..."
+             [(ngModel)]="searchTerm">
+      </div>
+    
+</div>
+
+    <div class="board-wrapper" cdkDropListGroup>
+
+   
+               
+     <div class="board-card"
+     *ngFor="let column of columns">
+
+      <div class="card-header d-flex justify-content-between align-items-center">
+       <span>{{ column.name }}</span>
+
+       <button class="delete-btn"
+            (click)="deleteColumn(column.id)">
+              ✖
+       </button>
+       </div>
+
+     <div class="card-body"
+       cdkDropList
+       [cdkDropListData]="column.tasks"
+       (cdkDropListDropped)="drop($event)">
+
+       <div *ngIf="column.tasks.length === 0"
+         class="empty-text">
+         + Add Task
+         </div>
+
+       <div class="task"
+         *ngFor="let t of filteredTasks(column.tasks); let i = index"
+         cdkDrag
+         [ngClass]="{'overdue': isOverdue(t.dueDate)}">
+
+       <h6>{{ t.title }}</h6>
+       <small>{{ t.description }}</small>
+       <br>
+       <small>📅 {{ t.dueDate | date:'mediumDate' }}</small>
+       <br>
+
+       <div class="task-actions mt-2">
+        <button (click)="editTask(i, column.id)"><i class="fa-solid fa-pencil"></i></button>
+        <button (click)="deleteTask(i, column.id)"><i class="fa-solid fa-trash"></i></button>
+       </div>
+
+     </div>
+
+     </div>
+
+     <div class="add-task-area"
+     *ngIf="column.id === 1">
+
+        <button class="add-task-btn"
+          (click)="openModal(column.id)">
+          + Add Task
+        </button>
+     </div>
+     </div>
+    </div>
+     <div class="modal-overlay" *ngIf="showModal">
+  <div class="modal-card">
+
+    <h4 class="mb-3">Add New Task</h4>
+
+    <input type="text"
+           class="form-control mb-2"
+           placeholder="Task Title"
+           [(ngModel)]="newTask.title">
+
+    <textarea class="form-control mb-2"
+              placeholder="Task Description"
+              [(ngModel)]="newTask.description">
+    </textarea>
+
+    <input type="date"
+           class="form-control mb-3"
+           [(ngModel)]="newTask.dueDate">
+
+    <div class="d-flex justify-content-end gap-2">
+      <button class="btn btn-secondary"
+              (click)="closeModal()">
+        Cancel
+      </button>
+
+      <button class="btn btn-primary"
+              (click)="saveTask()">
+        Save Task
+      </button>
+    </div>
+
+  </div>
+</div>
+
+</div>
